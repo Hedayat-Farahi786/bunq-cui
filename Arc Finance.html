@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Arc Finance — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+:root {
+  /* Tokens ported from bunq-ui theme.css */
+  --bg: #000000;
+  --surface: #141715;
+  --surface-raised: #1e221f;
+  --surface-hover: #262b27;
+  --border-soft: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.10);
+  --border-strong: rgba(255,255,255,0.16);
+
+  --text-primary: #ffffff;
+  --text-secondary: #9a9e9c;
+  --text-muted: #6b706d;
+  --text-soft: #d4d4d8;
+
+  --blue: #0080ff;
+  --blue-soft: #47befe;
+  --orange: #ff7819;
+  --orange-soft: #ff9042;
+  --purple: #8b5cf6;
+  --pink: #d156dd;
+  --green: #34d399;
+  --teal: #3db8ad;
+  --yellow: #f59e0b;
+  --red: #f04438;
+
+  --success: var(--green);
+  --accent: var(--blue);
+
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font);
+  background:
+    radial-gradient(1200px 800px at 20% -10%, rgba(0,128,255,0.08), transparent 55%),
+    radial-gradient(1000px 700px at 100% 110%, rgba(139,92,246,0.07), transparent 50%),
+    #0a0b0a;
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
+}
+
+/* Grid BG */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  gap: 80px;
+}
+
+/* Side info */
+.side-info {
+  max-width: 320px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.side-info h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+.side-info p { margin: 0 0 16px; }
+.side-info .arc-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+}
+.side-info .arc-mark .mark {
+  width: 22px; height: 22px;
+  border-radius: 999px;
+  background: conic-gradient(from 180deg at 50% 50%, var(--blue), var(--blue-soft), transparent 60%, var(--blue));
+  position: relative;
+}
+.side-info .arc-mark .mark::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  background: #0a0b0a;
+}
+.side-info kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+}
+
+/* Scrollbar hiding inside phone */
+.noscroll::-webkit-scrollbar { display: none; }
+.noscroll { scrollbar-width: none; }
+
+/* Screen transitions */
+.screen {
+  opacity: 1;
+}
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Tap feedback */
+.tap:active { transform: scale(0.97); }
+.tap { transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease; }
+
+/* Shimmer for card metallic */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="stage">
+  <aside class="side-info">
+    <div class="arc-mark">
+      <span class="mark"></span>
+      Arc Finance
+    </div>
+    <h1>Interactive prototype</h1>
+    <p>An original neobank experience built on the <strong style="color:var(--text-primary)">bunq-ui</strong> design tokens &mdash; dark surfaces, vibrant accents, Manrope type, generous radii.</p>
+    <p>Tap the bottom nav to switch screens. Try the <strong style="color:var(--text-primary)">Pay</strong> flow, toggle a card, freeze it, or open a transaction.</p>
+    <p style="color:var(--text-muted);font-size:12px;margin-top:24px">Keyboard shortcuts: <kbd>1</kbd>&ndash;<kbd>5</kbd> tabs &middot; <kbd>Esc</kbd> close modals</p>
+  </aside>
+
+  <div id="root"></div>
+</div>
+
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="app/components.jsx"></script>
+<script type="text/babel" src="app/screen-home.jsx"></script>
+<script type="text/babel" src="app/screen-cards.jsx"></script>
+<script type="text/babel" src="app/screen-pay.jsx"></script>
+<script type="text/babel" src="app/screen-activity.jsx"></script>
+<script type="text/babel" src="app/screen-profile.jsx"></script>
+<script type="text/babel" src="app/app.jsx"></script>
+</body>
+</html>
